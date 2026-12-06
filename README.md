@@ -9,8 +9,8 @@
 ### ダウンロード
 
 ```bash
-git clone https://github.com/Ayaka0606/robosys2026.git
-cd robosys2026
+$ git clone https://github.com/Ayaka0606/robosys2026.git
+$ cd robosys2026
 ```
 
 ### deadbandコマンド
