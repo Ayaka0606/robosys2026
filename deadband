@@ -19,15 +19,25 @@ except ValueError:
 
 try:
     for line in sys.stdin:
-        value = float(line)
+        values = line.strip().split(",")
 
-        if not math.isfinite(value):
+        if not values or values == [""]:
             raise ValueError
 
-        if abs(value) < threshold:
-            print(0)
-        else:
-            print(value)
+        results = []
+
+        for item in values:
+            value = float(item)
+
+            if not math.isfinite(value):
+                raise ValueError
+
+            if abs(value) < threshold:
+                results.append("0")
+            else:
+                results.append(str(value))
+
+        print(",".join(results))
 
 except ValueError:
     print("Error: input must contain only finite numbers", file=sys.stderr)

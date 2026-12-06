@@ -42,5 +42,11 @@ out=$(printf "0.1\nabc\n0.3\n" | ./deadband 0.1 2>/dev/null)
 out=$(./deadband 0.1 < /dev/null)
 [ "$?" = 0 ] || ng "$LINENO"
 [ -z "$out" ] || ng "$LINENO"
+
+# 8. CSV形式の複数列入力
+out=$(printf "0.01,0.50,-0.03\n0.20,0.02,-0.40\n" | ./deadband 0.1)
+expected=$(printf "0,0.5,0\n0.2,0,-0.4")
+[ "$out" = "$expected" ] || ng "$LINENO"
+
 [ "${res}" = 0 ] && echo OK
 exit $res
