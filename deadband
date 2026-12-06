@@ -4,18 +4,26 @@
 
 import sys
 import math
+import argparse
 
-if len(sys.argv) != 2:
-    print("Usage: deadband THRESHOLD", file=sys.stderr)
-    sys.exit(1)
+parser = argparse.ArgumentParser(description="数値データのデッドバンド処理")
+parser.add_argument("threshold", type=float, help="デッドバンドのしきい値")
+parser.add_argument("--min", type=float, help="許容する最小値")
+parser.add_argument("--max", type=float, help="許容する最大値")
 
-try:
-    threshold = float(sys.argv[1])
-    if not math.isfinite(threshold) or threshold < 0:
-        raise ValueError
-except ValueError:
-    print("Error: THRESHOLD must be a non-negative number", file=sys.stderr)
-    sys.exit(1)
+args = parser.parse_args()
+
+if not math.isfinite(args.threshold) or args.threshold < 0:
+    parser.error("THRESHOLD must be a non-negative number")
+
+if args.min is not None and not math.isfinite(args.min):
+    parser.error("--min must be a finite number")
+
+if args.max is not None and not math.isfinite(args.max):
+    parser.error("--max must be a finite number")
+
+if args.min is not None and args.max is not None and args.min > args.max:
+    parser.error("--min must be less than or equal to --max")
 
 try:
     for line in sys.stdin:
@@ -32,7 +40,10 @@ try:
             if not math.isfinite(value):
                 raise ValueError
 
-            if abs(value) < threshold:
+            if ((args.min is not None and value < args.min)
+                    or (args.max is not None and value > args.max)):
+                results.append("0")
+            elif abs(value) < args.threshold:
                 results.append("0")
             else:
                 results.append(str(value))
